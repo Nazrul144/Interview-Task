@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useForm } from "react-hook-form";
-import { ArrowRight, Eye, EyeOff, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Plane } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { getCurrentUserFromAPI, getRedirectPath, loginUser } from "@/lib/auth";
 
 type LoginForm = {
   email: string;
@@ -18,6 +20,9 @@ type LoginForm = {
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const router = useRouter();
 
   const {
     register,
@@ -25,35 +30,52 @@ export default function Login() {
     formState: { errors },
   } = useForm<LoginForm>();
 
-  const onSubmit = (data: LoginForm) => {
-    console.log(data);
-  };
+const onSubmit = async (data: LoginForm) => {
+  setApiError(null);
+  setIsSubmitting(true);
+
+  try {
+    await loginUser({
+      email: data.email,
+      password: data.password,
+    });
+
+    const user = await getCurrentUserFromAPI();
+
+    router.push(getRedirectPath(user));
+  } catch (err) {
+    setApiError(
+      err instanceof Error ? err.message : "Login failed"
+    );
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   return (
     <main className="min-h-screen bg-[#fafafd] px-5 py-8">
       <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl overflow-hidden rounded-[32px] border border-black/[0.06] bg-white shadow-[0_25px_80px_rgba(15,15,20,0.07)] lg:grid-cols-2">
 
-
-      {/* Right - Product Preview */}
+        {/* Right - Product Preview */}
         <div className="relative hidden overflow-hidden bg-[#0F0F14] lg:block">
-          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#6C5CE7]/25 blur-3xl" />
-          <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-[#6C5CE7]/15 blur-3xl" />
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#2563EB]/25 blur-3xl" />
+          <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-[#2563EB]/15 blur-3xl" />
 
           <div className="relative flex h-full flex-col justify-between p-10">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[9px] font-medium text-white/50">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                Your workspace is waiting
+                Flights are ready for booking
               </span>
 
               <h2 className="mt-8 max-w-md text-3xl font-bold leading-tight tracking-[-0.04em] text-white">
-                Turn your ideas into{" "}
-                <span className="text-[#9b91f5]">real progress.</span>
+                Book flights, manage trips,{" "}
+                <span className="text-[#7aa2ff]">all in one place.</span>
               </h2>
 
               <p className="mt-4 max-w-sm text-xs leading-6 text-white/35">
-                Manage projects, collaborate with your team, and let AI help
-                you focus on what matters most.
+                Search routes, reserve seats, and track your bookings and
+                e-tickets from a single dashboard.
               </p>
             </div>
 
@@ -64,22 +86,24 @@ export default function Login() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-[8px] uppercase tracking-[0.15em] text-black/25">
-                        My workspace
+                        Upcoming trip
                       </p>
 
                       <p className="mt-1 text-xs font-bold text-[#0F0F14]">
-                        Product launch
+                        DAC &rarr; DXB
                       </p>
                     </div>
 
-                    <div className="h-7 w-7 rounded-full bg-[#6C5CE7]/10" />
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2563EB]/10">
+                      <Plane className="h-3.5 w-3.5 text-[#2563EB]" />
+                    </div>
                   </div>
 
                   <div className="mt-5 grid grid-cols-3 gap-2">
                     {[
-                      ["18", "Tasks"],
-                      ["86%", "Progress"],
-                      ["6", "Members"],
+                      ["3", "Bookings"],
+                      ["On time", "Status"],
+                      ["12A", "Seat"],
                     ].map(([value, label]) => (
                       <div
                         key={label}
@@ -98,16 +122,16 @@ export default function Login() {
 
                   <div className="mt-3 rounded-xl bg-[#0F0F14] p-3">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#6C5CE7]">
-                        <Sparkles className="h-3 w-3 text-white" />
+                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563EB]">
+                        <Plane className="h-3 w-3 text-white" />
                       </div>
 
                       <div>
                         <p className="text-[8px] text-white/30">
-                          AI suggestion
+                          Boarding pass
                         </p>
                         <p className="text-[9px] font-medium text-white">
-                          Focus on your highest priority task.
+                          Gate closes 30 min before departure.
                         </p>
                       </div>
                     </div>
@@ -116,13 +140,13 @@ export default function Login() {
               </div>
 
               <div className="absolute -bottom-5 -right-5 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur-xl">
-                <p className="text-[8px] text-white/30">Productivity</p>
-                <p className="mt-1 text-sm font-bold text-white">+24.8%</p>
+                <p className="text-[8px] text-white/30">Seats available</p>
+                <p className="mt-1 text-sm font-bold text-white">18 / 180</p>
               </div>
             </div>
 
             <p className="mt-12 text-[9px] text-white/20">
-              Everything your team needs. All in one place.
+              Search, book, and check in &mdash; all from your account.
             </p>
           </div>
         </div>
@@ -133,12 +157,12 @@ export default function Login() {
 
             {/* Logo */}
             <Link href="/" className="inline-flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6C5CE7] text-white">
-                <Sparkles className="h-4 w-4" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB] text-white">
+                <Plane className="h-4 w-4" />
               </div>
 
               <span className="text-lg font-bold tracking-tight text-[#0F0F14]">
-                Toxci
+                SkyBook
               </span>
             </Link>
 
@@ -148,7 +172,7 @@ export default function Login() {
               </h1>
 
               <p className="mt-2 text-sm text-[#0F0F14]/40">
-                Sign in to continue to your workspace.
+                Sign in to book flights and manage your trips.
               </p>
             </div>
 
@@ -170,6 +194,13 @@ export default function Login() {
               <div className="h-px flex-1 bg-black/[0.06]" />
             </div>
 
+            {/* API error message */}
+            {apiError && (
+              <div className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
+                {apiError}
+              </div>
+            )}
+
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
               {/* Email */}
               <div>
@@ -180,7 +211,7 @@ export default function Login() {
                 <Input
                   type="email"
                   placeholder="you@example.com"
-                  className="mt-2 h-11 rounded-xl border-black/[0.08] text-xs shadow-none focus-visible:border-[#6C5CE7] focus-visible:ring-[#6C5CE7]/15"
+                  className="mt-2 h-11 rounded-xl border-black/[0.08] text-xs shadow-none focus-visible:border-[#2563EB] focus-visible:ring-[#2563EB]/15"
                   {...register("email", {
                     required: "Email is required",
                     pattern: {
@@ -206,7 +237,7 @@ export default function Login() {
 
                   <Link
                     href="/forgot-password"
-                    className="text-[10px] font-medium text-[#6C5CE7] hover:underline"
+                    className="text-[10px] font-medium text-[#2563EB] hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -216,7 +247,7 @@ export default function Login() {
                   <Input
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
-                    className="h-11 rounded-xl border-black/[0.08] pr-11 text-xs shadow-none focus-visible:border-[#6C5CE7] focus-visible:ring-[#6C5CE7]/15"
+                    className="h-11 rounded-xl border-black/[0.08] pr-11 text-xs shadow-none focus-visible:border-[#2563EB] focus-visible:ring-[#2563EB]/15"
                     {...register("password", {
                       required: "Password is required",
                       minLength: {
@@ -251,7 +282,7 @@ export default function Login() {
                 <Checkbox
                   id="remember"
                   {...register("remember")}
-                  className="h-4 w-4 rounded border-black/15 data-[state=checked]:border-[#6C5CE7] data-[state=checked]:bg-[#6C5CE7]"
+                  className="h-4 w-4 rounded border-black/15 data-[state=checked]:border-[#2563EB] data-[state=checked]:bg-[#2563EB]"
                 />
 
                 <Label
@@ -265,18 +296,21 @@ export default function Login() {
               {/* Submit */}
               <Button
                 type="submit"
-                className="group h-11 w-full rounded-xl bg-[#6C5CE7] cursor-pointer text-xs font-semibold text-white shadow-lg shadow-[#6C5CE7]/20 hover:bg-[#5d4ed5]"
+                disabled={isSubmitting}
+                className="group h-11 w-full rounded-xl bg-[#2563EB] cursor-pointer text-xs font-semibold text-white shadow-lg shadow-[#2563EB]/20 hover:bg-[#1d4fd1] disabled:opacity-60"
               >
-                Sign in
-                <ArrowRight className="ml-2 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                {isSubmitting ? "Signing in..." : "Sign in"}
+                {!isSubmitting && (
+                  <ArrowRight className="ml-2 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                )}
               </Button>
             </form>
 
             <p className="mt-7 text-center text-xs text-[#0F0F14]/40">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link
                 href="/register"
-                className="font-semibold text-[#6C5CE7] hover:underline"
+                className="font-semibold text-[#2563EB] hover:underline"
               >
                 Create an account
               </Link>
@@ -295,8 +329,6 @@ export default function Login() {
             </p>
           </div>
         </div>
-
-        
       </div>
     </main>
   );
