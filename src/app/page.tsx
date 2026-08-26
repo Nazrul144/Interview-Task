@@ -1,20 +1,22 @@
-import Header from "@/modules/components/Header";
-import Marq from "@/modules/components/Marq";
-import ExperienceFeatures from "@/modules/ExperienceFeatures";
+import Hero from "@/modules/components/Hero";
 import Pricing from "@/modules/Pricing";
-import Productivity from "@/modules/Productivity";
 import Testimonial from "@/modules/Testimonial";
-import Image from "next/image";
+import OnboardingFlow from "@/modules/OnboardingFlow";
+import FeatureGrid from "@/modules/FeatureGrid";
+import Tools from "@/modules/Tools";
+import FAQ from "@/modules/Faq";
+
 
 export default function Home() {
   return (
     <div className="">
-      <Header />
-      <Marq/>
-      <Productivity/>
-      <ExperienceFeatures/>
+      <Hero/>
+      <OnboardingFlow/>
+      <FeatureGrid/>
       <Testimonial/>
       <Pricing/>
+      <Tools/>
+      <FAQ/>
     </div>
   );
 }

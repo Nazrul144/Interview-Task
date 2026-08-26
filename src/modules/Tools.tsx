@@ -1,64 +1,98 @@
-const rowOne = [
-  { name: "Dropbox" },
-  { name: "Shopify" },
-  { name: "Hubspot" },
-  { name: "Slack" },
+import {
+  Cloud,
+  ShoppingBag,
+  BarChart3,
+  MessageCircle,
+  Workflow,
+  Zap,
+} from "lucide-react";
+
+type Integration = {
+  name: string;
+  description: string;
+  icon: typeof Cloud;
+  accent: string;
+};
+
+const INTEGRATIONS: Integration[] = [
+  {
+    name: "Dropbox",
+    description: "Attach files straight from your Dropbox without leaving a task.",
+    icon: Cloud,
+    accent: "#0061FF",
+  },
+  {
+    name: "Shopify",
+    description: "Turn order issues and returns into tracked tasks automatically.",
+    icon: ShoppingBag,
+    accent: "#95BF47",
+  },
+  {
+    name: "Hubspot",
+    description: "Sync deals and contacts so sales handoffs never get lost.",
+    icon: BarChart3,
+    accent: "#FF7A59",
+  },
+  {
+    name: "Intercom",
+    description: "Escalate a customer conversation into a task in one click.",
+    icon: MessageCircle,
+    accent: "#6C5CE7",
+  },
+  {
+    name: "Flowmap",
+    description: "Visualize how tasks move across teams before they stall.",
+    icon: Workflow,
+    accent: "#00B894",
+  },
+  {
+    name: "Zapier",
+    description: "Connect to 5,000+ apps with zero-code automation triggers.",
+    icon: Zap,
+    accent: "#FF4A00",
+  },
 ];
 
-const rowTwo = [
-  { name: "Notion" },
-  { name: "Intercom" },
-  { name: "Flowmap" },
-  { name: "Zapier" },
-];
-
-const description = "Say goodbye to hidden bank charges.";
-
-const IntegrationCard = ({ name }) => (
-  <div className="shrink-0 w-[380px] sm:w-[420px] flex items-center gap-4 bg-white/5 border border-white/10 rounded-full pl-4 pr-8 py-4 backdrop-blur-sm">
-    {/* icon placeholder — drop your own brand image/logo here */}
-    <div className="w-16 h-16 rounded-full bg-white/10 border border-white/10 shrink-0" />
-    <div>
-      <p className="text-white font-semibold text-lg">{name}</p>
-      <p className="text-gray-400 text-sm mt-0.5">{description}</p>
-    </div>
-  </div>
-);
-
-const IntegrationsSection = () => {
+export default function Tools() {
   return (
-    <section className="relative bg-[#0b0713] overflow-hidden py-20">
-      {/* ambient glow */}
-      <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[900px] h-[500px] bg-indigo-600/30 blur-[140px] rounded-full" />
+    <section className="relative overflow-hidden bg-[#0B0B0F] px-6 py-24">
+      <div className="pointer-events-none absolute -top-32 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#6C5CE7]/15 blur-[100px]" />
 
-      {/* heading */}
-      <div className="relative text-center max-w-2xl mx-auto px-6">
-        <h1 className="text-3xl sm:text-4xl font-bold text-white">
+      <div className="relative mx-auto max-w-2xl text-center">
+        <h2 className="text-3xl font-bold tracking-tight text-white">
           Toxci works with the tools you use.
-        </h1>
-        <p className="text-gray-400 mt-4 leading-relaxed">
-          Connect your workflows with integrations that actually work. Use our
-          off-the-shelf integrations, or build a custom integration with our
-          REST API.
+        </h2>
+        <p className="mt-3 text-sm text-white/40">
+          Connect your workflows or integrate a custom tool with our REST API.
         </p>
       </div>
 
-      {/* rows */}
-      <div className="relative mt-16 space-y-6">
-        <div className="flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-6 sm:px-16">
-          {rowOne.map((item) => (
-            <IntegrationCard key={item.name} name={item.name} />
-          ))}
-        </div>
-
-        <div className="flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-6 sm:px-[calc(16px+210px)]">
-          {rowTwo.map((item) => (
-            <IntegrationCard key={item.name} name={item.name} />
-          ))}
-        </div>
+      <div className="relative mx-auto mt-14 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {INTEGRATIONS.map((tool) => {
+          const Icon = tool.icon;
+          return (
+            <div
+              key={tool.name}
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition-all hover:-translate-y-1 hover:border-white/20"
+            >
+              <div
+                className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-0 blur-2xl transition-opacity group-hover:opacity-20"
+                style={{ backgroundColor: tool.accent }}
+              />
+              <span
+                className="flex h-10 w-10 items-center justify-center rounded-xl"
+                style={{ backgroundColor: `${tool.accent}1A` }}
+              >
+                <Icon className="h-5 w-5" style={{ color: tool.accent }} />
+              </span>
+              <p className="mt-4 text-sm font-medium text-white">{tool.name}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-white/40">
+                {tool.description}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
-};
-
-export default IntegrationsSection;
+}

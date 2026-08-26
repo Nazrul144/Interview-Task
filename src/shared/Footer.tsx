@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { FaFacebookF, FaVimeoV, FaTwitter, FaLinkedinIn } from 'react-icons/fa'
@@ -40,7 +41,15 @@ const Footer = () => {
                 <div className='grid grid-cols-2 md:grid-cols-4 gap-10'>
 
                     <div className='col-span-2 md:col-span-1'>
-                        <h1 className='text-2xl font-bold text-purple-800'>Toxci</h1>
+                        <Link
+                            href="/"
+                            className="group flex items-center gap-2"
+                        >
+                            <Image src={"/images/logo/logo.png"} width={30} height={30} alt="logo" />
+                            <span className="text-2xl font-semibold tracking-tight text-[#0F0F14]">
+                                toxci
+                            </span>
+                        </Link>
                         <p className='text-gray-500 mt-4'>Bring your website idea to life by guided SaaS assistance</p>
                         <div className='flex items-center gap-2 mt-4 text-gray-700'>
                             <HiOutlinePhone />

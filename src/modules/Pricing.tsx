@@ -1,143 +1,185 @@
-const plans = [
+"use client";
+
+import { useState } from "react";
+import { Check, Sparkles } from "lucide-react";
+
+type Period = "monthly" | "yearly";
+type Currency = "USD" | "EUR" | "GBP";
+
+const CURRENCY_SYMBOLS: Record<Currency, string> = {
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+};
+
+// rough static conversion for display purposes — swap for live rates later
+const CURRENCY_RATE: Record<Currency, number> = {
+  USD: 1,
+  EUR: 0.92,
+  GBP: 0.79,
+};
+
+type Plan = {
+  name: string;
+  priceMonthly: number;
+  description: string;
+  cta: string;
+  popular?: boolean;
+  features: { label: string; isNew?: boolean }[];
+};
+
+const PLANS: Plan[] = [
   {
     name: "Starter",
-    price: "€89",
-    description:
-      "For growing startups that are starting to track and grow their task manage",
+    priceMonthly: 89,
+    description: "For growing startups just starting to track and grow their tasks.",
     cta: "Start for free",
-    ctaStyle: "border border-gray-300 text-gray-900",
     features: [
-      "Real-time collaboration",
-      "Unlimited projects & tasks",
-      "Advanced task automation",
-      "Team roles & permission control",
-      "AI-Powered task assistant",
+      { label: "Real-time collaboration" },
+      { label: "Unlimited projects & tasks" },
+      { label: "Advanced task automation" },
+      { label: "Team roles & permission control" },
+      { label: "AI-powered task assistant" },
     ],
-    bestFor: "Best for personal use, students",
   },
   {
     name: "Growth",
-    price: "€199",
-    description:
-      "For growing startups that are starting to track and grow their task manage",
+    priceMonthly: 199,
+    description: "For freelancers and small businesses ready to scale.",
     cta: "Choose growth",
-    ctaStyle: "bg-gray-900 text-white",
+    popular: true,
     features: [
-      "Gantt charts & timeline view",
-      "Time tracking & productivity reports",
-      "Kanban, calendar & list views",
-      "File sharing & cloud storage",
-      "Integrations with popular tools",
+      { label: "Everything in Starter" },
+      { label: "Gantt charts & timeline view", isNew: true },
+      { label: "Time tracking & productivity reports", isNew: true },
+      { label: "Kanban, calendar & list views", isNew: true },
+      { label: "File sharing & cloud storage", isNew: true },
     ],
-    bestFor: "Best for freelancers, small businesses",
   },
   {
     name: "Enterprise",
-    price: "€999",
-    description:
-      "For growing startups that are starting to track and grow their task manage",
+    priceMonthly: 999,
+    description: "For large teams and agencies with custom needs.",
     cta: "Contact sale",
-    ctaStyle: "border border-gray-300 text-gray-900",
     features: [
-      "Custom branding & label options",
-      "Dedicated account manager",
-      "Unlimited team members",
-      "Two factor authentication (2FA)",
-      "(SLA) Based priority support",
+      { label: "Everything in Growth" },
+      { label: "Custom branding & label options", isNew: true },
+      { label: "Dedicated account manager", isNew: true },
+      { label: "Unlimited team members", isNew: true },
+      { label: "SLA-based priority support", isNew: true },
     ],
-    bestFor: "Best for large teams, agencies",
   },
 ];
 
-const currencies = ["USD", "EUR", "GBP"];
+export default function Pricing() {
+  const [period, setPeriod] = useState<Period>("monthly");
+  const [currency, setCurrency] = useState<Currency>("USD");
 
-const Pricing = () => {
+  const formatPrice = (monthly: number) => {
+    const base = period === "yearly" ? monthly * 0.85 : monthly; // 15% off yearly
+    const converted = base * CURRENCY_RATE[currency];
+    return Math.round(converted);
+  };
+
   return (
-    <div className="bg-gray-50 py-16 px-6">
-
-      {/* Heading */}
-      <div className="text-center max-w-2xl mx-auto">
-        <p className="font-semibold text-gray-800">Innovation that scales</p>
-        <h1 className="text-3xl sm:text-5xl font-bold mt-2">
+    <section className="mx-auto max-w-6xl px-6 py-24">
+      <div className="text-center">
+        <p className="text-xs font-medium uppercase tracking-widest text-[#0F0F14]/40">
+          Innovation that scales
+        </p>
+        <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F0F14]">
           Transparent plans. Trusted value.
-        </h1>
+        </h2>
       </div>
 
-      {/* Controls row */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 max-w-6xl mx-auto mt-10 bg-white border border-gray-200 rounded-full px-4 py-2">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center bg-white border border-indigo-600 rounded-full p-1">
-            <span className="px-4 py-1.5 rounded-full text-sm font-medium text-gray-700">
-              Pay monthly
-            </span>
-            <span className="px-4 py-1.5 rounded-full text-sm font-semibold text-white bg-indigo-600">
-              Pay yearly
-            </span>
-          </div>
-          <span className="text-sm text-gray-500 whitespace-nowrap">
-            Save up to 15% off
-          </span>
+      {/* Controls */}
+      <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
+        <div className="flex rounded-full border border-black/10 p-1">
+          {(["monthly", "yearly"] as Period[]).map((p) => (
+            <button
+              key={p}
+              onClick={() => setPeriod(p)}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-colors ${
+                period === p ? "bg-[#0F0F14] text-white" : "text-[#0F0F14]/60"
+              }`}
+            >
+              {p} {p === "yearly" && <span className="text-xs text-[#6C5CE7]">save 15%</span>}
+            </button>
+          ))}
         </div>
 
-        <div className="flex items-center gap-4">
-          {currencies.map((c) => (
-            <label key={c} className="flex items-center gap-1.5 text-sm text-gray-700">
-              <span
-                className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                  c === "GBP" ? "border-indigo-600" : "border-gray-300"
-                }`}
-              >
-                {c === "GBP" && (
-                  <span className="w-2 h-2 rounded-full bg-indigo-600" />
-                )}
-              </span>
+        <div className="flex gap-1">
+          {(["USD", "EUR", "GBP"] as Currency[]).map((c) => (
+            <button
+              key={c}
+              onClick={() => setCurrency(c)}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                currency === c
+                  ? "bg-[#6C5CE7]/10 text-[#6C5CE7]"
+                  : "text-[#0F0F14]/40 hover:text-[#0F0F14]/70"
+              }`}
+            >
               {c}
-            </label>
+            </button>
           ))}
         </div>
       </div>
 
-      {/* Pricing cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mt-10">
-        {plans.map((plan) => (
+      {/* Cards */}
+      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        {PLANS.map((plan) => (
           <div
             key={plan.name}
-            className="bg-white rounded-2xl p-6 flex flex-col shadow-sm"
+            className={`relative rounded-2xl border p-6 ${
+              plan.popular
+                ? "border-[#6C5CE7] bg-[#6C5CE7]/[0.03] shadow-lg"
+                : "border-black/10"
+            }`}
           >
-            <h2 className="text-lg font-semibold text-gray-900">{plan.name}</h2>
+            {plan.popular && (
+              <span className="absolute -top-3 left-6 flex items-center gap-1 rounded-full bg-[#6C5CE7] px-3 py-1 text-xs font-medium text-white">
+                <Sparkles className="h-3 w-3" />
+                Most popular
+              </span>
+            )}
 
-            <div className="mt-4 flex items-baseline gap-1">
-              <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
-              <span className="text-gray-500">per month</span>
+            <p className="text-sm font-medium text-[#0F0F14]">{plan.name}</p>
+            <div className="mt-3 flex items-baseline gap-1">
+              <span className="text-3xl font-bold text-[#0F0F14]">
+                {CURRENCY_SYMBOLS[currency]}
+                {formatPrice(plan.priceMonthly)}
+              </span>
+              <span className="text-sm text-[#0F0F14]/40">/month</span>
             </div>
-
-            <p className="text-gray-500 mt-3 text-sm leading-relaxed">
-              {plan.description}
-            </p>
+            <p className="mt-2 text-xs text-[#0F0F14]/50">{plan.description}</p>
 
             <button
-              className={`mt-6 w-full py-3 rounded-full font-semibold text-sm ${plan.ctaStyle}`}
+              className={`mt-6 w-full rounded-full py-2.5 text-sm font-medium transition-colors ${
+                plan.popular
+                  ? "bg-[#6C5CE7] text-white hover:bg-[#6C5CE7]/90"
+                  : "border border-black/10 text-[#0F0F14] hover:bg-black/5"
+              }`}
             >
               {plan.cta}
             </button>
 
-            <ul className="mt-6 space-y-3 flex-1">
-              {plan.features.map((feature) => (
-                <li key={feature} className="flex items-start gap-2 text-sm text-gray-700">
-                  <span className="text-gray-500 mt-0.5">✓</span>
-                  {feature}
+            <ul className="mt-6 space-y-3">
+              {plan.features.map((f) => (
+                <li key={f.label} className="flex items-start gap-2 text-sm">
+                  <Check
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                      f.isNew ? "text-[#6C5CE7]" : "text-[#0F0F14]/30"
+                    }`}
+                  />
+                  <span className={f.isNew ? "font-medium text-[#0F0F14]" : "text-[#0F0F14]/60"}>
+                    {f.label}
+                  </span>
                 </li>
               ))}
             </ul>
-
-            <div className="border-t border-gray-100 mt-6 pt-4 text-center">
-              <p className="font-semibold text-gray-900 text-sm">{plan.bestFor}</p>
-            </div>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
-};
-
-export default Pricing;
+}
