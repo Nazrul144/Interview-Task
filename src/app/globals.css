@@ -1,6 +1,19 @@
 @import "tailwindcss";
 
-:root {
+.gradient-box {
+  width: 100%;
+  height: 1200px;
+  background: #000000;
+  background: linear-gradient(136deg, rgba(0, 0, 0, 1) 0%, rgba(28, 4, 74, 1) 82%, rgba(129, 34, 138, 1) 97%);
+}
+.main-card {
+  width: 1600px;
+  margin: auto;
+}
+
+
+
+/* :root {
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -23,4 +36,4 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-}
+} */
